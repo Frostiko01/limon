@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Для тебя 💖</title>
+
+<style>
+*{box-sizing:border-box;}
+
+body{
+    margin:0;
+    font-family:Arial;
+    background: radial-gradient(circle,#ffdde1,#ee9ca7);
+    height:100vh;
+    height:100dvh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    padding: env(safe-area-inset-top)
+             env(safe-area-inset-right)
+             env(safe-area-inset-bottom)
+             env(safe-area-inset-left);
+}
+
+/* центр всей сцены */
+.container{
+    width:92%;
+    max-width:420px;
+    text-align:center;
+    position:relative;
+}
+
+/* видео по центру */
+video{
+    width:100%;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+}
+
+/* текст поверх видео */
+.text{
+    position:absolute;
+    top:45%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    color:white;
+    font-size:clamp(16px,4vw,22px);
+    font-weight:bold;
+    text-align:center;
+}
+
+/* финальный блок */
+.final{
+    display:none;
+    margin-top:15px;
+}
+
+/* кнопки */
+button{
+    padding:12px 18px;
+    margin:10px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    cursor:pointer;
+    touch-action:manipulation;
+}
+
+.yes{background:#ff4d6d;color:white;}
+.no{background:white;}
+
+/* старт экран */
+.startScreen{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.75);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    color:white;
+    z-index:10;
+    text-align:center;
+}
+
+/* сердечки */
+.heart{
+    position:absolute;
+    bottom:-20px;
+    font-size:20px;
+    animation: float 6s linear infinite;
+}
+
+@keyframes float{
+    0%{transform:translateY(0);}
+    100%{transform:translateY(-100vh);}
+}
+
+/* адаптация iPhone 12 */
+@media (max-width:430px){
+    button{width:85%;}
+    .text{font-size:18px;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔥 старт -->
+<div class="startScreen" id="startScreen">
+    <h2>Нажми чтобы начать 💖</h2>
+    <button onclick="startAll()">Начать</button>
+</div>
+
+<div class="container">
+
+<video autoplay muted playsinline id="video">
+    <source src="./PixVerse_V6_Image_Text_360P_оживить_это_фото_д.mp4">
+</video>
+
+<div class="text" id="text"></div>
+
+<div class="final" id="final">
+    <h2>Ты чувствуешь это? 💖</h2>
+    <button class="yes" onclick="yes()">Да 💕</button>
+    <button class="no" id="noBtn">Нет 😅</button>
+</div>
+
+</div>
+
+<!-- 🎵 музыка -->
+<audio id="music" loop>
+    <source src="./akjoltoy_kanat_uulu_begimay_super (mp3cut.net).mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* 🔐 Telegram */
+const TOKEN = "8340555376:AAF14oeCIWW04aTRNw7YouV6QKsUMMapgLU";
+const CHAT_ID = "7596028506";
+
+/* ================= TELEGRAM ================= */
+function sendToTelegram(msg){
+    fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            chat_id:CHAT_ID,
+            text:msg
+        })
+    });
+}
+
+/* ================= СТАРТ ================= */
+function startAll(){
+    document.getElementById("startScreen").style.display="none";
+    document.getElementById("music").play();
+    startStory();
+}
+
+/* ================= СЦЕНАРИЙ ================= */
+let text = document.getElementById("text");
+let final = document.getElementById("final");
+let noBtn = document.getElementById("noBtn");
+
+/* текст */
+function startStory(){
+    setTimeout(()=>text.innerHTML="Привет...",2000);
+    setTimeout(()=>text.innerHTML="У меня есть вопрос...",5000);
+    setTimeout(()=>{
+        text.style.display="none";
+        final.style.display="block";
+    },9000);
+}
+
+/* ================= ЛОГИКА (ТОЛЬКО ПЕРВЫЙ ОТВЕТ) ================= */
+let answered = false;
+
+function yes(){
+    if(answered) return;
+    answered = true;
+
+    sendToTelegram("💖 Первый выбор: ДА");
+
+    final.innerHTML="<h2>Я счастлив 💖</h2>";
+
+    for(let i=0;i<20;i++){
+        setTimeout(createHeart,i*100);
+    }
+}
+
+function moveNo(){
+    if(answered) return;
+    answered = true;
+
+    sendToTelegram("😅 Первый выбор: НЕТ");
+
+    noBtn.style.position="absolute";
+    noBtn.style.left=Math.random()*70+"%";
+    noBtn.style.top=Math.random()*70+"%";
+}
+
+noBtn.addEventListener("click",moveNo);
+noBtn.addEventListener("touchstart",moveNo);
+
+/* ================= ЭФФЕКТ ================= */
+function createHeart(){
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="💖";
+    h.style.left=Math.random()*100+"vw";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),6000);
+}
+
+setInterval(createHeart,700);
+
+</script>
+
+</body>
+</html>
